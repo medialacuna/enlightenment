@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>HEARTWINS · Enlightenment App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <nav class="navbar">
+      <div class="nav-brand">HEARTWINS · Enlightenment</div>
+      <div class="nav-links" id="navLinks">
+        <a href="#" onclick="showSection('generator')">Генератор</a>
+        <a href="#" onclick="showSection('lifeTracker')">Трекер</a>
+        <a href="#" onclick="showSection('breath')">Дыхание</a>
+        <a href="#" onclick="showSection('partner')">Партнёрам</a>
+      </div>
+      <div class="auth-buttons" id="authButtons">
+        <button onclick="showAuthModal('login')">Вход</button>
+        <button onclick="showAuthModal('register')">Регистрация</button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- Генератор -->
+      <section id="generator" class="section active">
+        <h2>Аудиовизуальный Генератор HEARTWINS</h2>
+        <div class="generator-container">
+          <div class="chakra-selector">
+            <div class="chakra" data-chakra="muladhara">Муладхара</div>
+            <div class="chakra" data-chakra="svadhishthana">Свадхистхана</div>
+            <div class="chakra" data-chakra="manipura">Манипура</div>
+            <div class="chakra" data-chakra="anahata">Анахата</div>
+            <div class="chakra" data-chakra="vishuddha">Вишуддха</div>
+            <div class="chakra" data-chakra="ajna">Аджна</div>
+            <div class="chakra" data-chakra="sahasrara">Сахасрара</div>
+          </div>
+
+          <div class="visualization">
+            <canvas id="webglCanvas"></canvas>
+          </div>
+
+          <div class="controls">
+            <button id="playBtn">▶️</button>
+            <input type="range" id="volumeSlider" min="0" max="100" value="50" />
+            <div id="sutraDisplay"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Трекер жизни -->
+      <section id="lifeTracker" class="section">
+        <h2>Трекер Баланса Жизни</h2>
+        <div class="tracker-container">
+          <div class="flower-chart">
+            <canvas id="flowerCanvas" width="400" height="400"></canvas>
+          </div>
+          <div class="tracker-controls">
+            <div class="category-editor">
+              <h3>Категории</h3>
+              <div id="categoriesList"></div>
+              <button onclick="lifeTracker.addCategory()">+ Добавить категорию</button>
+            </div>
+            <div class="progress-controls">
+              <select id="categorySelect"></select>
+              <input type="range" id="progressSlider" min="0" max="100" value="0" />
+              <span id="progressValue">0%</span>
+              <button onclick="lifeTracker.updateProgress()">Обновить</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Дыхательная медитация -->
+      <section id="breath" class="section">
+        <h2>Бесплатная дыхательная медитация</h2>
+        <p>8 сек вдох · 2 сек задержка · 8 сек выдох · 1.5 минуты</p>
+
+        <div class="breath-meditation">
+          <div class="breath-visual">
+            <div id="breathCircle" class="breath-circle">
+              <div id="breathPhaseLabel" class="breath-phase-label">Готовы?</div>
+              <div id="breathTimer" class="breath-timer">01:30</div>
+            </div>
+
+            <div class="breath-mic">
+              <span>Микрофон:</span>
+              <div class="breath-mic-bar-wrapper">
+                <div id="breathMicLevel" class="breath-mic-bar"></div>
+              </div>
+              <small id="breathMicStatus">Нажмите «Начать цикл», чтобы включить распознавание дыхания.</small>
+            </div>
+          </div>
+
+          <div class="breath-controls">
+            <button id="breathStartBtn">▶️ Начать цикл</button>
+            <button id="breathStopBtn">⏹ Остановить</button>
+
+            <div class="breath-rewards">
+              <div>За 1.5 минуты осознанного дыхания начисляется токен осознанности HEARTWINS.</div>
+              <div id="breathRewardDisplay">
+                Завершите сессию, чтобы получить HEARTWINS осознанности.
+              </div>
+              <small>Для начисления токенов необходимо войти в аккаунт.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Партнёрская зона -->
+      <section id="partner" class="section">
+        <h2>Для Партнеров и Площадок</h2>
+        <div class="partner-dashboard">
+          <div class="stats">
+            <div class="stat-card">
+              <h3>Статистика использования</h3>
+              <div id="usageStats"></div>
+            </div>
+          </div>
+          <div class="api-keys">
+            <h3>API Ключи</h3>
+            <button onclick="generateApiKey()">Сгенерировать API ключ</button>
+            <div id="apiKeysList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Модальное окно авторизации -->
+    <div id="authModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeAuthModal()">&times;</span>
+        <div id="loginForm">
+          <h3>Вход</h3>
+          <input type="email" id="loginEmail" placeholder="Email" />
+          <input type="password" id="loginPassword" placeholder="Пароль" />
+          <button onclick="login()">Войти</button>
+        </div>
+        <div id="registerForm" style="display: none">
+          <h3>Регистрация</h3>
+          <input type="email" id="registerEmail" placeholder="Email" />
+          <input type="password" id="registerPassword" placeholder="Пароль" />
+          <select id="userType">
+            <option value="user">Пользователь</option>
+            <option value="partner">Партнер</option>
+            <option value="platform">Площадка</option>
+          </select>
+          <input type="text" id="userName" placeholder="Имя" />
+          <button onclick="register()">Зарегистрироваться</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/lifeTracker.js"></script>
+  <script src="js/breath.js"></script>
+  <script src="js/partner.js"></script>
+</body>
+</html>
